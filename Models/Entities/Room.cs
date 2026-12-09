@@ -18,8 +18,8 @@ public class Room
         Price = price;
     }
     public int Id { get; private set; }
-    public int RoomNumber { get; private set; }
-    public int Capacity { get; private set; }
-    public decimal Price { get; private set; }
+    public int RoomNumber { get;  set; }
+    public int Capacity { get;  set; }
+    public decimal Price { get;  set; }
     public ICollection<Reservation> Reservations { get; set; } = [];
 }

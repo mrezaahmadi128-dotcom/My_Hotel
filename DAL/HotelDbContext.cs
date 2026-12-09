@@ -20,6 +20,8 @@ public class HotelDbContext : DbContext
     public DbSet<Reservation> Reservations=> Set<Reservation>();
     public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
     public DbSet<PhoneVerification> PhoneVerifications => Set<PhoneVerification>();
+    public DbSet<UserSession> UserSessions => Set<UserSession>();
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -37,6 +39,33 @@ public class HotelDbContext : DbContext
             .HasColumnType("datetime2(0)");
             entity.Property(r=>r.DateOut)
             .HasColumnType("datetime2(0)");
+            entity.Property(r => r.TotalPrice)
+            .HasPrecision(18, 2);
+
+        });
+        modelBuilder.Entity<UserSession>(entity =>
+        {
+            entity.HasOne(p => p.UserAccount)
+            .WithMany(p => p.UserSessions)
+            .HasForeignKey(p => p.UserId);
+
+            entity.ToTable("UserSessions");
+            entity.Property(p => p.TokenHash)
+            .HasMaxLength(255)
+            .IsUnicode(false)
+            .IsRequired();
+
+            entity.Property(p => p.CreatedAtUtc)
+            .HasColumnType("datetime2(0)")
+            .IsRequired();
+            
+            entity.Property(p => p.ExpiresAtUtc)
+            .HasColumnType("datetime2(0)")
+            .IsRequired();
+
+            entity.Property(p => p.RevokedAtUtc)
+            .HasColumnType("datetime2(0)");
+
 
         });
         modelBuilder.Entity<PhoneVerification>(entity =>
@@ -48,7 +77,7 @@ public class HotelDbContext : DbContext
             .IsRequired();
 
             entity.Property(p => p.CodeHash)
-            .HasMaxLength(64)
+            .HasMaxLength(255)
             .IsUnicode(false)
             .IsRequired();
 

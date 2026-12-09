@@ -2,6 +2,7 @@ using BLL;
 using Models;
 using Models.DTOs;
 using System.ClientModel.Primitives;
+using System.Globalization;
 using OperationResult = Models.OperationResult;
 
 namespace HotelManagement_core;
@@ -26,6 +27,8 @@ public partial class FrmLogin : Form
 
     private void FrmLogin_Load(object sender, EventArgs e)
     {
+
+
 
     }
     private bool _isPasswordVisible = false;
@@ -54,7 +57,8 @@ public partial class FrmLogin : Form
 
     private void lnkRegister_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
     {
-        new FrmRegister().ShowDialog();
+        using var frm = new FrmRegister();
+        frm.ShowDialog();
     }
 
     private async void btnLogin_Click(object sender, EventArgs e)
@@ -76,7 +80,8 @@ public partial class FrmLogin : Form
             MessageBox.Show(loginResult.Message, "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
-        var frm = new FrmDashboard(loginResult.Data);
+        var frm = new FrmMain(loginResult.Data, this);
+        this.Hide();
         frm.Show();
 
     }
@@ -95,8 +100,12 @@ public partial class FrmLogin : Form
         return OperationResult.Ok();
     }
 
-    private async void button1_Click_1(object sender, EventArgs e)
+    private async void button1_Click(object sender, EventArgs e)
     {
-
+        var client=new HttpClient();
+        var url = "https://jsonplaceholder.typicode.com/users/1";
+        var response = await client.GetAsync(url);
+        string result=await response.Content.ReadAsStringAsync();
+        MessageBox.Show(result);
     }
 }

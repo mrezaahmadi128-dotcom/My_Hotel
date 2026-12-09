@@ -52,21 +52,34 @@ public class OtpService
         await db.SaveChangesAsync();
         return OperationResult<string>.Ok(code);
 
-
     }
    
-
-    public async Task<OperationResult> VerifyCode(string inputCode,string mobileNumber)
+    private OperationResult Validation(string code,string mobileNumber)
     {
-        if(string.IsNullOrWhiteSpace(inputCode))
+        if (string.IsNullOrWhiteSpace(code))
         {
             return OperationResult.Failed("کدی برای تایید وجود ندارد");
         }
-        if(string.IsNullOrWhiteSpace(mobileNumber))
+        mobileNumber = mobileNumber.Trim();
+        if (string.IsNullOrWhiteSpace(mobileNumber))
         {
             return OperationResult.Failed("شماره موبایل را وارد کنید");
         }
-        mobileNumber=mobileNumber.Trim();
+        if(mobileNumber.Length!=11 
+            ||
+          !mobileNumber.StartsWith("09"))
+        {
+            return OperationResult.Failed("شماره موبایل معتبر نمی باشد");
+        }
+        return OperationResult.Ok();
+    }
+    public async Task<OperationResult> VerifyCode(string inputCode,string mobileNumber)
+    {
+       var result=Validation(inputCode, mobileNumber);
+        if (!result.Success)
+        {
+            return result;
+        }
         var db=DbConnectionFactory.Create();
         var phone=await db.PhoneVerifications
             .Where(p=>p.MobileNumber == mobileNumber)
@@ -89,7 +102,7 @@ public class OtpService
             await db.SaveChangesAsync();
             return OperationResult.Failed("تلاش های مجاز تمام شد؛ کد جدید بگیرید");
         }
-        if (_passwordHasher.VerifyPassword(inputCode, phone.CodeHash))
+        if (!_passwordHasher.VerifyPassword(inputCode, phone.CodeHash))
         {
             phone.FailedAttempts++;
             await db.SaveChangesAsync();

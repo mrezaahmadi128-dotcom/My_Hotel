@@ -25,4 +25,6 @@ public class UserAccount
     public string UserName { get;private set; } = string.Empty;
     public string PasswordHash { get;private set; } = string.Empty;
     public string MobileNumber { get;private set; } = string.Empty;
+    public ICollection<UserSession> UserSessions { get; set; } = [];
+
 }

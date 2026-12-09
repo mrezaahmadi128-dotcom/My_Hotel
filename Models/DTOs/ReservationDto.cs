@@ -6,6 +6,17 @@ namespace Models.DTOs;
 
 public class ReservationDto
 {
+    public ReservationDto(int id,int roomId,int guestId,DateTime dateIn,DateTime dateOut)
+    {
+        Id = id;
+        RoomId = roomId;
+        GuestId = guestId;
+        DateIn = dateIn;
+        DateOut = dateOut;
+    }
+    public ReservationDto()
+    {
+    }
     public int Id { get;private set; }
     public int RoomId { get;private set; }
     public RoomDto Room { get; private set; }

@@ -42,6 +42,7 @@
             txtUserName = new TextBox();
             lblUsername = new Label();
             lblTitle = new Label();
+            button1 = new Button();
             pnlLogin.SuspendLayout();
             SuspendLayout();
             // 
@@ -152,7 +153,7 @@
             btnLogin.FlatStyle = FlatStyle.Flat;
             btnLogin.Font = new Font("B Nazanin", 10.8F, FontStyle.Bold, GraphicsUnit.Point, 178);
             btnLogin.ForeColor = Color.FromArgb(23, 26, 33);
-            btnLogin.Location = new Point(45, 419);
+            btnLogin.Location = new Point(43, 418);
             btnLogin.Name = "btnLogin";
             btnLogin.Size = new Size(339, 52);
             btnLogin.TabIndex = 4;
@@ -239,6 +240,16 @@
             lblTitle.Text = "HOTEL MANAGEMENT";
             lblTitle.Click += lblTitle_Click;
             // 
+            // button1
+            // 
+            button1.Location = new Point(765, 46);
+            button1.Name = "button1";
+            button1.Size = new Size(114, 58);
+            button1.TabIndex = 1;
+            button1.Text = "button1";
+            button1.UseVisualStyleBackColor = true;
+            button1.Click += button1_Click;
+            // 
             // FrmLogin
             // 
             AutoScaleDimensions = new SizeF(9F, 20F);
@@ -246,6 +257,7 @@
             BackColor = Color.FromArgb(23, 26, 33);
             BackgroundImageLayout = ImageLayout.None;
             ClientSize = new Size(953, 623);
+            Controls.Add(button1);
             Controls.Add(pnlLogin);
             Font = new Font("Microsoft YaHei", 9F);
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -276,5 +288,6 @@
         private Label lblDescription;
         private Label lblWelcome;
         private Button btnTogglePassword;
+        private Button button1;
     }
 }

@@ -12,24 +12,20 @@ namespace BLL;
 public class GuestService
 {
     
-    public GuestService()
-    {
-        
-    }
     public async Task<OperationResult<List<Guest>>> GetGuestsAsync()
     {
-        var db=DbConnectionFactory.Create();
+        using var db=DbConnectionFactory.Create();
         var guests=await db.Guests.ToListAsync();
         return OperationResult<List<Guest>>.Ok(guests);
     }
     public async Task<OperationResult> AddGuestAsync(GuestDto guestDto)
     {
-       var db = DbConnectionFactory.Create();
         var result=ValidateData(guestDto);
         if (!result.Success)
         {
             return result;
         }
+        using var db = DbConnectionFactory.Create();
         var exist = await db.Guests.AnyAsync(g => g.NationalCode == guestDto.NationalCode);
         if (exist)
         {
@@ -52,13 +48,17 @@ public class GuestService
         var exist =await db.Guests.AnyAsync(g=>g.Id == id);
         if (!exist)
         {
-            return OperationResult.Failed("آیدی وارد شده موجود نمی باشد");
+            return OperationResult.Failed("شناسه وارد شده موجود نمی باشد");
         }
-        var guest=await db.Guests.SingleOrDefaultAsync(g=>g.Id == id);
         var reserv = await db.Reservations.AnyAsync(g => g.GuestId == id);
         if(reserv)
         {
             return OperationResult.Failed(" این مهمان دارای رزرو هست");
+        }
+        var guest = await db.Guests.SingleOrDefaultAsync(g => g.Id == id);
+        if (guest == null)
+        {
+            return OperationResult.Failed("همچین مهمانی موجود نمی باشد");
         }
         db.Guests.Remove(guest);
         await db.SaveChangesAsync();
@@ -66,17 +66,17 @@ public class GuestService
     }
     public async Task<OperationResult<Guest>> GetGuestAsync(int id)
     {
-        var db = DbConnectionFactory.Create();
-        var guest =await db.Guests.FirstOrDefaultAsync(g=>g.Id==id);
+        using var db = DbConnectionFactory.Create();
+        var guest =await db.Guests.SingleOrDefaultAsync(g=>g.Id==id);
         if(guest==null)
         {
-            return OperationResult<Guest>.Failed("آیدی وارد شده موجود نمی باشد");
+            return OperationResult<Guest>.Failed("شناسه وارد شده موجود نمی باشد");
         }
         return OperationResult<Guest>.Ok(guest);
     }
     public async Task<OperationResult> UpdateGuestAsync(GuestDto guestDto)
     {
-        var db = DbConnectionFactory.Create();
+        using var db = DbConnectionFactory.Create();
         var oldGuest = await db.Guests.SingleAsync(g=>g.Id== guestDto.Id); 
         var exist=await db.Guests.AnyAsync(g=>g.NationalCode==guestDto.NationalCode && g.Id!=guestDto.Id);
         if (exist)
@@ -93,6 +93,12 @@ public class GuestService
         oldGuest.NationalCode = guestDto.NationalCode;
         oldGuest.MobileNumber = guestDto.MobileNumber;
         await db.SaveChangesAsync();
+        return OperationResult.Ok();
+    }
+    public async Task<OperationResult> GetUpComingGuestsAsync(int take=5)
+    {
+        using var db=DbConnectionFactory.Create();
+        var guest=await db.Guests.Take(take).ToListAsync();
         return OperationResult.Ok();
     }
     public OperationResult ValidateData(GuestDto guest)

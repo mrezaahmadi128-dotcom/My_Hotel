@@ -64,7 +64,7 @@ namespace HotelManagement_core
             }
             DialogResult= DialogResult.OK;
             MessageBox.Show("ثبت نام انجام شد");
-            var frm = new FrmLogin();
+            using var frm = new FrmLogin();
             if(frm.ShowDialog()==DialogResult.OK)
             {
                 Close();
@@ -87,18 +87,19 @@ namespace HotelManagement_core
             var send= await win.SendAsync(txtMobileNumber.Text, code);
             if(!send.Success)
             {
-                MessageBox.Show(result.Message, "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(send.Message, "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            MessageBox.Show("کد ارسال شد");
+            
+            btnsendCode.Enabled = false;
+            btnRegister.Visible = true;
+            txtCode.Focus();
+            txtCode.Visible=true;
+            lblMessage.Text = "کد تأیید برای شماره موبایل شما صادر شده است.";
+            lblok.Visible=true;
 
-            // btnsendCode.Enabled = false;
+
             //  _code = _otp.GenerateAndStorade(_register.MobileNumber);
-            // lblMessage.Text = "کد تأیید برای شماره موبایل شما صادر شده است.";
-            //btnRegister.Visible = true;
-            // txtCode.Visible=true;
-            // lblok.Visible=true;
-            // txtCode.Focus();
 
         }
     }

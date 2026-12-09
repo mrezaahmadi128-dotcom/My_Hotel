@@ -68,9 +68,9 @@ namespace DAL.Migrations
 
                     b.Property<string>("CodeHash")
                         .IsRequired()
-                        .HasMaxLength(64)
+                        .HasMaxLength(255)
                         .IsUnicode(false)
-                        .HasColumnType("varchar(64)");
+                        .HasColumnType("varchar(255)");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2(0)");
@@ -207,6 +207,39 @@ namespace DAL.Migrations
                     b.ToTable("UserAccounts");
                 });
 
+            modelBuilder.Entity("Models.Entities.UserSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<DateTime?>("RevokedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserSessions", (string)null);
+                });
+
             modelBuilder.Entity("Models.Entities.Reservation", b =>
                 {
                     b.HasOne("Models.Entities.Guest", "Guest")
@@ -226,6 +259,17 @@ namespace DAL.Migrations
                     b.Navigation("Room");
                 });
 
+            modelBuilder.Entity("Models.Entities.UserSession", b =>
+                {
+                    b.HasOne("Models.Entities.UserAccount", "UserAccount")
+                        .WithMany("UserSessions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserAccount");
+                });
+
             modelBuilder.Entity("Models.Entities.Guest", b =>
                 {
                     b.Navigation("Reservations");
@@ -234,6 +278,11 @@ namespace DAL.Migrations
             modelBuilder.Entity("Models.Entities.Room", b =>
                 {
                     b.Navigation("Reservations");
+                });
+
+            modelBuilder.Entity("Models.Entities.UserAccount", b =>
+                {
+                    b.Navigation("UserSessions");
                 });
 #pragma warning restore 612, 618
         }

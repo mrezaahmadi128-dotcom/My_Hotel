@@ -13,11 +13,10 @@ namespace BLL;
 
 public class AuthenticationService
 {
-    private HotelDbContext _dbContext;
     private PasswordHasher _passwordHasher=new();
     public AuthenticationService()
     {
-        _dbContext = DbConnectionFactory.Create();
+        
     }
     public async Task<OperationResult> ValidateRegisterAsync(RegisterDto register)
     {
@@ -26,10 +25,16 @@ public class AuthenticationService
         {
             return result;
         }
-        var user = await _dbContext.UserAccounts.AnyAsync(r => r.UserName == register.UserName);
+        using var dbContext = DbConnectionFactory.Create();
+        var user = await dbContext.UserAccounts.AnyAsync(r => r.UserName == register.UserName);
         if (user)
         {
             return OperationResult.Failed("این نام کاربری قبلاً ثبت شده است");
+        }
+        user=await dbContext.UserAccounts.AnyAsync(r =>r.MobileNumber == register.MobileNumber);
+        if (user)
+        {
+            return OperationResult.Failed("شماره موبایل وارد شده تکراری می باشد");
         }
         return OperationResult.Ok();
     }
@@ -40,15 +45,17 @@ public class AuthenticationService
         {
             return res;
         }
-        var passwordHash=_passwordHasher.HashPassword(register.Password);
+    PasswordHasher passwordHasher = new();
+    var passwordHash =passwordHasher.HashPassword(register.Password);
         var userAccount = new UserAccount(
             register.FirstName.Trim(),
             register.LastName.Trim(),
             register.UserName.Trim(),
             passwordHash,
             register.MobileNumber.Trim());
-        _dbContext.UserAccounts.Add(userAccount);
-        await _dbContext.SaveChangesAsync();
+        using var dbContext = DbConnectionFactory.Create();
+        dbContext.UserAccounts.Add(userAccount);
+        await dbContext.SaveChangesAsync();
         return OperationResult.Ok();
     }
 
@@ -59,29 +66,32 @@ public class AuthenticationService
         {
             return OperationResult<LoginResultDto>.Failed(result.Message);
         }
-        var user= await _dbContext.UserAccounts
+        using var dbContext = DbConnectionFactory.Create();
+        var user = await dbContext.UserAccounts
             .SingleOrDefaultAsync(l=>l.UserName == login.UserName);
         if(user==null)
         {
             return OperationResult<LoginResultDto>.Failed("نام کاربری یا رمز عبور نادرست است");
         }
-        var verify=_passwordHasher.VerifyPassword(
-            login.Password,
-            user.PasswordHash
-            );
-        
-        if(!verify)
-        {
-            return OperationResult<LoginResultDto>.Failed("نام کاربری یا رمز عبور نادرست است");
-        }
-        var loginResult=new LoginResultDto()
-        {
-            Id=user.Id,
-            FirstName=user.FirstName,
-            LastName=user.LastName,
-            UserName=user.UserName
-        };
-        return OperationResult<LoginResultDto>.Ok(loginResult);
+         PasswordHasher passwordHasher = new();
+
+        var verify =passwordHasher.VerifyPassword(
+                login.Password,
+                user.PasswordHash
+                );
+            
+            if(!verify)
+            {
+                return OperationResult<LoginResultDto>.Failed("نام کاربری یا رمز عبور نادرست است");
+            }
+            var loginResult=new LoginResultDto()
+            {
+                Id=user.Id,
+                FirstName=user.FirstName,
+                LastName=user.LastName,
+                UserName=user.UserName
+            };
+            return OperationResult<LoginResultDto>.Ok(loginResult);
     }
     private OperationResult ValidateLogin(LoginDto login)
     {
